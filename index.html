@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SLTube</title>
+<script src="https://cdn.tailwindcss.com"></script>
+</head>
+
+<body class="bg-gray-100">
+
+<h1 class="text-xl font-bold p-4 bg-black text-white">🎬 SLTube</h1>
+
+<!-- Upload -->
+<div class="p-4 bg-white shadow">
+  <input type="text" id="title" placeholder="Video title" class="border p-2 w-full mb-2">
+  <input type="file" id="videoFile" class="mb-2">
+  <button onclick="upload()" class="bg-black text-white px-4 py-2 rounded">Upload</button>
+</div>
+
+<!-- Feed -->
+<div id="feed" class="p-4 space-y-4"></div>
+
+<script>
+
+let videos = JSON.parse(localStorage.getItem("videos")||"[]");
+
+function save(){
+  localStorage.setItem("videos", JSON.stringify(videos));
+}
+
+function render(){
+  const feed = document.getElementById("feed");
+  feed.innerHTML="";
+
+  videos.forEach((v,i)=>{
+    feed.innerHTML += `
+      <div class="bg-white p-3 rounded shadow">
+        <h2 class="font-bold">${v.title}</h2>
+        <video controls class="w-full mt-2">
+          <source src="${v.url}">
+        </video>
+
+        <div class="flex gap-3 mt-2">
+          <button onclick="like(${i})">👍 ${v.likes}</button>
+          <button onclick="subscribe(${i})">🔔 ${v.subs}</button>
+        </div>
+      </div>
+    `;
+  });
+}
+
+function upload(){
+  const title = document.getElementById("title").value;
+  const file = document.getElementById("videoFile").files[0];
+
+  if(!file) return alert("Select video");
+
+  const url = URL.createObjectURL(file);
+
+  videos.unshift({
+    title,
+    url,
+    likes:0,
+    subs:0
+  });
+
+  save();
+  render();
+}
+
+function like(i){
+  videos[i].likes++;
+  save();
+  render();
+}
+
+function subscribe(i){
+  videos[i].subs++;
+  save();
+  render();
+}
+
+render();
+
+</script>
+
+</body>
+</html>
